@@ -199,6 +199,31 @@ function toPriceInputValue(value: number): string {
 }
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
+const CHARACTERISTIC_VALUE_MAX_LENGTH = 255
+
+const VALIDATED_FIELDS_IN_ORDER: Path<NewProductFormValues>[] = [
+  'nameRo',
+  'nameRu',
+  'shortDescriptionRo',
+  'shortDescriptionRu',
+  'fullDescriptionRo',
+  'fullDescriptionRu',
+  'usageInstructionsRo',
+  'usageInstructionsRu',
+  'regularPrice',
+  'discountPrice',
+  'stockQuantity',
+  'discountStartAt',
+  'discountEndAt',
+  'mainCategoryId',
+  'seoTitleRo',
+  'seoTitleRu',
+  'metaDescriptionRo',
+  'metaDescriptionRu',
+  'slugRo',
+  'slugRu',
+]
+
 function Card({ children, tinted }: { children: React.ReactNode; tinted?: boolean }) {
   return (
     <div
@@ -461,8 +486,9 @@ export function NewProductForm({ productId }: NewProductFormProps) {
   const {
     register,
     control,
-    handleSubmit,
     trigger,
+    setFocus,
+    getFieldState,
     setValue,
     getValues,
     reset,
@@ -632,6 +658,19 @@ export function NewProductForm({ productId }: NewProductFormProps) {
     if (new Set(typeIds).size !== typeIds.length) {
       return { items: [], error: t('products.new.errors.characteristicsDuplicate') }
     }
+    const hasTooLongValue = nonEmptyRows.some(
+      (row) =>
+        row.valueRo.trim().length > CHARACTERISTIC_VALUE_MAX_LENGTH ||
+        row.valueRu.trim().length > CHARACTERISTIC_VALUE_MAX_LENGTH,
+    )
+    if (hasTooLongValue) {
+      return {
+        items: [],
+        error: t('products.new.errors.characteristicsTooLong', {
+          count: String(CHARACTERISTIC_VALUE_MAX_LENGTH),
+        }),
+      }
+    }
     return {
       items: nonEmptyRows.map((row) => ({
         characteristicTypeId: row.characteristicTypeId,
@@ -760,9 +799,25 @@ export function NewProductForm({ productId }: NewProductFormProps) {
     await submitProduct(status)
   }
 
+  function focusFirstInvalidField() {
+    const firstInvalid = VALIDATED_FIELDS_IN_ORDER.find(
+      (name) => getFieldState(name).invalid,
+    )
+    if (firstInvalid) setFocus(firstInvalid)
+  }
+
   async function handlePublish() {
+    setSubmitError(null)
     const isValid = await trigger()
-    if (!isValid || !mainImage) return
+    if (!isValid) {
+      setSubmitError(t('products.new.errors.invalidFields'))
+      focusFirstInvalidField()
+      return
+    }
+    if (!mainImage) {
+      setSubmitError(t('products.new.errors.mainImageRequired'))
+      return
+    }
     const values = getValues()
     if (isVariations && !hasPublishableVariant(variants)) {
       setSubmitError(t('products.new.sections.variants.errors.noPublishableVariant'))
@@ -917,7 +972,10 @@ export function NewProductForm({ productId }: NewProductFormProps) {
     <Form
       validationBehavior="aria"
       validationErrors={validationErrors}
-      onSubmit={handleSubmit(() => void handlePublish())}
+      onSubmit={(event) => {
+        event.preventDefault()
+        void handlePublish()
+      }}
       className="flex w-full flex-col gap-6 lg:gap-8"
     >
       <div className="flex w-full flex-col gap-3">
@@ -1055,8 +1113,8 @@ export function NewProductForm({ productId }: NewProductFormProps) {
                     rules={{
                       required: t('products.new.errors.nameRoRequired'),
                       maxLength: {
-                        value: 200,
-                        message: t('products.new.errors.tooLong', { count: '200' }),
+                        value: 255,
+                        message: t('products.new.errors.tooLong', { count: '255' }),
                       },
                     }}
                   />
@@ -1068,8 +1126,8 @@ export function NewProductForm({ productId }: NewProductFormProps) {
                     rules={{
                       required: t('products.new.errors.nameRuRequired'),
                       maxLength: {
-                        value: 200,
-                        message: t('products.new.errors.tooLong', { count: '200' }),
+                        value: 255,
+                        message: t('products.new.errors.tooLong', { count: '255' }),
                       },
                     }}
                   />
@@ -1907,7 +1965,7 @@ export function NewProductForm({ productId }: NewProductFormProps) {
                     name="seoTitleRo"
                     placeholder={t('products.new.sections.seo.seoTitlePlaceholderRo')}
                     rules={{
-                      maxLength: { value: 70, message: t('products.new.errors.tooLong', { count: '70' }) },
+                      maxLength: { value: 255, message: t('products.new.errors.tooLong', { count: '255' }) },
                     }}
                   />
                 ) : (
@@ -1916,7 +1974,7 @@ export function NewProductForm({ productId }: NewProductFormProps) {
                     name="seoTitleRu"
                     placeholder={t('products.new.sections.seo.seoTitlePlaceholderRu')}
                     rules={{
-                      maxLength: { value: 70, message: t('products.new.errors.tooLong', { count: '70' }) },
+                      maxLength: { value: 255, message: t('products.new.errors.tooLong', { count: '255' }) },
                     }}
                   />
                 )}
@@ -1939,7 +1997,7 @@ export function NewProductForm({ productId }: NewProductFormProps) {
                       'products.new.sections.seo.metaDescriptionPlaceholderRo',
                     )}
                     rules={{
-                      maxLength: { value: 160, message: t('products.new.errors.tooLong', { count: '160' }) },
+                      maxLength: { value: 500, message: t('products.new.errors.tooLong', { count: '500' }) },
                     }}
                   />
                 ) : (
@@ -1951,7 +2009,7 @@ export function NewProductForm({ productId }: NewProductFormProps) {
                       'products.new.sections.seo.metaDescriptionPlaceholderRu',
                     )}
                     rules={{
-                      maxLength: { value: 160, message: t('products.new.errors.tooLong', { count: '160' }) },
+                      maxLength: { value: 500, message: t('products.new.errors.tooLong', { count: '500' }) },
                     }}
                   />
                 )}

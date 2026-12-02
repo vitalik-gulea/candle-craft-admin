@@ -613,6 +613,9 @@ export interface TranslationDictionary {
         loadFailed: string
         characteristicsIncomplete: string
         characteristicsDuplicate: string
+        characteristicsTooLong: string
+        invalidFields: string
+        mainImageRequired: string
       }
     }
   }
