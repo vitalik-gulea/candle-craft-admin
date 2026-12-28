@@ -515,7 +515,15 @@ export const ro: TranslationDictionary = {
           saveFirst: 'Salvați ciorna produsului pentru a putea adăuga variații.',
           managedNote: 'Prețul, reducerea și stocul sunt gestionate la nivel de variație.',
           empty: 'Nu există variații. Adăugați prima variație.',
+          image: {
+            label: 'Fotografia variației',
+            hint: 'Dacă nu există o fotografie, pe site apare fotografia principală a produsului.',
+            upload: 'Încarcă fotografia variației',
+            replace: 'Înlocuiește fotografia variației',
+            remove: 'Șterge fotografia variației',
+          },
           columns: {
+            image: 'Foto',
             options: 'Caracteristici',
             sku: 'SKU',
             price: 'Preț (MDL)',
@@ -650,6 +658,7 @@ export const ro: TranslationDictionary = {
         createFailed: 'Crearea produsului a eșuat',
         updateFailed: 'Actualizarea produsului a eșuat',
         loadFailed: 'Produsul nu a putut fi încărcat',
+        notFound: 'Produsul nu a fost găsit. Este posibil să fi fost șters.',
         characteristicsIncomplete: 'Selectați tipul și completați valoarea RO/RU pentru fiecare caracteristică sau ștergeți-o',
         characteristicsDuplicate: 'Fiecare tip de caracteristică poate fi folosit o singură dată',
         characteristicsTooLong: 'Valoarea caracteristicii nu trebuie să depășească {count} de caractere',

@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import type { Order } from '../../../domain/orders/types'
 import type { Locale } from '../../../shared/i18n'
 import { useTranslation } from '../../../shared/i18n'
@@ -34,12 +35,14 @@ export function OrderItemsCard({ order, locale }: OrderItemsCardProps) {
 
           {order.items.map((item) => {
             const discounted = hasItemDiscount(item)
+            const productPath = `/products/${item.productId}`
             return (
               <div
                 key={item.id}
                 className="flex w-full flex-col gap-3 border-b border-field-border py-4 last:border-b-0 sm:flex-row sm:items-start sm:gap-4"
               >
                 <div className="flex min-w-0 flex-1 items-start gap-3">
+                  <Link to={productPath} tabIndex={-1} aria-hidden="true" className="shrink-0">
                   {item.imageUrl ? (
                     <img
                       src={item.imageUrl}
@@ -56,8 +59,14 @@ export function OrderItemsCard({ order, locale }: OrderItemsCardProps) {
                       </svg>
                     </div>
                   )}
+                  </Link>
                   <div className="flex min-w-0 flex-col gap-1">
-                    <p className="text-sm font-semibold text-accent">{item.name[locale]}</p>
+                    <Link
+                      to={productPath}
+                      className="text-sm font-semibold text-accent hover:underline"
+                    >
+                      {item.name[locale]}
+                    </Link>
                     {item.options.length > 0 ? (
                       <ul className="flex flex-col gap-0.5">
                         {item.options.map((option) => (

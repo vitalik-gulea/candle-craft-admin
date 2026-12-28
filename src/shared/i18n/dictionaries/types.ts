@@ -476,7 +476,15 @@ export interface TranslationDictionary {
           saveFirst: string
           managedNote: string
           empty: string
+          image: {
+            label: string
+            hint: string
+            upload: string
+            replace: string
+            remove: string
+          }
           columns: {
+            image: string
             options: string
             sku: string
             price: string
@@ -611,6 +619,7 @@ export interface TranslationDictionary {
         createFailed: string
         updateFailed: string
         loadFailed: string
+        notFound: string
         characteristicsIncomplete: string
         characteristicsDuplicate: string
         characteristicsTooLong: string

@@ -2,6 +2,7 @@ import { Alert, Button, NumberField, Spinner, Switch } from '@heroui/react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useRef, useState } from 'react'
 import type { ProductVariant } from '../../../domain/product-variants/types'
+import type { UploadedImage } from '../../../domain/uploads/types'
 import type { CharacteristicTypeValue } from '../../../domain/characteristic-types/types'
 import { useTranslation } from '../../../shared/i18n'
 import { useProductVariantsStore } from '../../stores/product-variants.store'
@@ -10,6 +11,7 @@ import { describeVariantError } from './product-variant-errors'
 import { CharacteristicTypeModal } from '../characteristic-types/CharacteristicTypeModal'
 import { CharacteristicTypeValueModal } from '../characteristic-types/CharacteristicTypeValueModal'
 import { ProductVariantModal } from './ProductVariantModal'
+import { VariantImageField } from './VariantImageField'
 
 interface ProductVariantsCardProps {
   productId?: string
@@ -128,6 +130,11 @@ export function ProductVariantsCard({ productId }: ProductVariantsCardProps) {
     return (await updateVariant(variant.id, { stockQuantity: Math.trunc(value) })) !== null
   }
 
+  function commitImage(variant: ProductVariant, image: UploadedImage | null) {
+    clearError()
+    void updateVariant(variant.id, { imageUrl: image?.url ?? null, imageKey: image?.key ?? null })
+  }
+
   async function confirmDelete(variant: ProductVariant) {
     clearError()
     await removeVariant(variant.id)
@@ -192,7 +199,10 @@ export function ProductVariantsCard({ productId }: ProductVariantsCardProps) {
             </p>
           ) : (
             <div className="w-full overflow-x-auto">
-              <div className="grid w-full min-w-[640px] grid-cols-[minmax(0,1fr)_120px_120px_100px_72px_100px] items-center gap-x-3 border-b border-field-border pb-3">
+              <div className="grid w-full min-w-[720px] grid-cols-[64px_minmax(0,1fr)_120px_120px_100px_72px_100px] items-center gap-x-3 border-b border-field-border pb-3">
+                <p className="text-[13px] font-bold text-muted">
+                  {t('products.new.sections.variants.columns.image')}
+                </p>
                 <p className="min-w-0 text-[13px] font-bold text-muted">
                   {t('products.new.sections.variants.columns.options')}
                 </p>
@@ -221,10 +231,15 @@ export function ProductVariantsCard({ productId }: ProductVariantsCardProps) {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0 }}
                     transition={{ duration: 0.2, ease: 'easeOut' }}
-                    className={`grid w-full min-w-[640px] grid-cols-[minmax(0,1fr)_120px_120px_100px_72px_100px] items-center gap-x-3 border-b border-field-border py-5 last:border-b-0 ${
+                    className={`grid w-full min-w-[720px] grid-cols-[64px_minmax(0,1fr)_120px_120px_100px_72px_100px] items-center gap-x-3 border-b border-field-border py-5 last:border-b-0 ${
                       variant.isActive ? '' : 'opacity-60'
                     }`}
                   >
+                    <VariantImageField
+                      imageUrl={variant.imageUrl}
+                      isDisabled={isMutating}
+                      onChange={(image) => commitImage(variant, image)}
+                    />
                     <p className="min-w-0 text-sm font-semibold text-accent">
                       {optionsLabel(variant)}
                     </p>

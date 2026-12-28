@@ -11,6 +11,8 @@ export interface ProductVariantResponseDto {
   discountEndAt: string | null
   stockQuantity: number
   isActive: boolean
+  imageUrl?: string | null
+  imageKey?: string | null
   options: ProductVariantOptionResponseDto[]
 }
 
@@ -28,6 +30,8 @@ export function mapVariant(dto: ProductVariantResponseDto): ProductVariant {
     discountEndAt: dto.discountEndAt,
     stockQuantity: dto.stockQuantity,
     isActive: dto.isActive,
+    imageUrl: dto.imageUrl ?? null,
+    imageKey: dto.imageKey ?? null,
     options: (dto.options ?? []).map(mapOption),
   }
 }
