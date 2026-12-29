@@ -33,6 +33,7 @@ import { listUnitsOfSaleUseCase } from '../../../application/units-of-sale/list-
 import { uploadImageUseCase } from '../../../application/uploads/upload-image.use-case'
 import type { CategorySummary } from '../../../domain/categories/types'
 import type { CharacteristicType } from '../../../domain/characteristic-types/types'
+import { ProductError } from '../../../domain/products/errors'
 import { hasPublishableVariant } from '../../../domain/product-variants/types'
 import type {
   CreateProductInput,
@@ -469,7 +470,7 @@ export function NewProductForm({ productId }: NewProductFormProps) {
   const [uploadError, setUploadError] = useState<string | null>(null)
   const [submitError, setSubmitError] = useState<string | null>(null)
   const [isLoadingProduct, setIsLoadingProduct] = useState(Boolean(productId))
-  const [hasLoadError, setHasLoadError] = useState(false)
+  const [loadError, setLoadError] = useState<'notFound' | 'loadFailed' | null>(null)
 
   useEffect(() => {
     void listCategorySummariesUseCase(categoriesApi)
@@ -524,7 +525,7 @@ export function NewProductForm({ productId }: NewProductFormProps) {
     if (!productId) return
     let cancelled = false
     setIsLoadingProduct(true)
-    setHasLoadError(false)
+    setLoadError(null)
     void Promise.all([
       getProductUseCase(productsApi, productId),
       listProductImagesUseCase(productsApi, productId),
@@ -544,9 +545,11 @@ export function NewProductForm({ productId }: NewProductFormProps) {
         )
         setIsLoadingProduct(false)
       })
-      .catch(() => {
+      .catch((error: unknown) => {
         if (cancelled) return
-        setHasLoadError(true)
+        setLoadError(
+          error instanceof ProductError && error.code === 'NOT_FOUND' ? 'notFound' : 'loadFailed',
+        )
         setIsLoadingProduct(false)
       })
     return () => {
@@ -949,12 +952,12 @@ export function NewProductForm({ productId }: NewProductFormProps) {
     )
   }
 
-  if (hasLoadError) {
+  if (loadError) {
     return (
       <div className="flex w-full flex-col gap-4">
         <Alert status="danger">
           <Alert.Content>
-            <Alert.Title>{t('products.new.errors.loadFailed')}</Alert.Title>
+            <Alert.Title>{t(`products.new.errors.${loadError}`)}</Alert.Title>
           </Alert.Content>
         </Alert>
         <Button

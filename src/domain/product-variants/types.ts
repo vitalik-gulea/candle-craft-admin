@@ -22,6 +22,8 @@ export interface ProductVariant {
   discountEndAt: string | null
   stockQuantity: number
   isActive: boolean
+  imageUrl: string | null
+  imageKey: string | null
   options: ProductVariantOption[]
 }
 
@@ -33,6 +35,8 @@ export interface CreateProductVariantInput {
   discountEndAt: string | null
   stockQuantity: number
   isActive: boolean
+  imageUrl: string | null
+  imageKey: string | null
   options: ProductVariantOptionInput[]
 }
 

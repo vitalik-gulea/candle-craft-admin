@@ -22,6 +22,8 @@ function toUpdateDto(input: UpdateProductVariantInput) {
   if (input.discountEndAt !== undefined) dto.discountEndAt = input.discountEndAt
   if (input.stockQuantity !== undefined) dto.stockQuantity = input.stockQuantity
   if (input.isActive !== undefined) dto.isActive = input.isActive
+  if (input.imageUrl !== undefined) dto.imageUrl = input.imageUrl
+  if (input.imageKey !== undefined) dto.imageKey = input.imageKey
   return dto
 }
 

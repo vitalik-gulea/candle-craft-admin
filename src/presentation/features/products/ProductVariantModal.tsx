@@ -1,16 +1,18 @@
 import { Button, Checkbox, Input, Label, ListBox, Modal, Select, TextField } from '@heroui/react'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Controller, useFieldArray, useForm, useWatch } from 'react-hook-form'
 import type {
   CharacteristicType,
   CharacteristicTypeValue,
 } from '../../../domain/characteristic-types/types'
 import type { ProductVariant } from '../../../domain/product-variants/types'
+import type { UploadedImage } from '../../../domain/uploads/types'
 import { useTranslation } from '../../../shared/i18n'
 import { useCharacteristicTypesStore } from '../../stores/characteristic-types.store'
 import { useProductVariantsStore } from '../../stores/product-variants.store'
 import { AppDatePicker } from '../ui/AppDatePicker'
 import { describeVariantError } from './product-variant-errors'
+import { VariantImageField } from './VariantImageField'
 
 interface ProductVariantModalProps {
   isOpen: boolean
@@ -93,6 +95,9 @@ export function ProductVariantModal({
   const valuesByType = useCharacteristicTypesStore((state) => state.values)
   const loadValues = useCharacteristicTypesStore((state) => state.loadValues)
 
+  const [image, setImage] = useState<UploadedImage | null>(null)
+  const [isUploading, setIsUploading] = useState(false)
+
   const {
     register,
     control,
@@ -120,6 +125,8 @@ export function ProductVariantModal({
     if (!isOpen) return
     clearError()
     reset(DEFAULT_VALUES)
+    setImage(null)
+    setIsUploading(false)
   }, [isOpen, reset, clearError])
 
   const variationTypes = characteristicTypes.filter(
@@ -155,6 +162,8 @@ export function ProductVariantModal({
       discountEndAt: formatDateTime(values.discountEndAt),
       stockQuantity: Number(values.stockQuantity),
       isActive: values.isActive,
+      imageUrl: image?.url ?? null,
+      imageKey: image?.key ?? null,
       options,
     })
     if (!saved) return
@@ -365,6 +374,21 @@ export function ProductVariantModal({
                 </Button>
               </div>
 
+              <div className="flex w-full flex-col gap-2">
+                <p className="text-sm font-semibold text-accent">
+                  {t('products.new.sections.variants.image.label')}
+                </p>
+                <VariantImageField
+                  imageUrl={image?.url ?? null}
+                  isDisabled={isMutating}
+                  onChange={setImage}
+                  onUploadingChange={setIsUploading}
+                />
+                <p className="text-[13px] text-accent/70">
+                  {t('products.new.sections.variants.image.hint')}
+                </p>
+              </div>
+
               <div className="flex w-full gap-4">
                 <TextField
                   name="regularPrice"
@@ -535,7 +559,7 @@ export function ProductVariantModal({
               </Button>
               <Button
                 type="submit"
-                isDisabled={isMutating}
+                isDisabled={isMutating || isUploading}
                 className="h-9! rounded-md! bg-accent! px-4! text-sm! font-semibold! text-white! shadow-none!"
               >
                 {t('common.save')}
